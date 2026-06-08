@@ -1,0 +1,361 @@
+#include <iostream>
+#include <string>
+#include <ctime>
+#include <cstdlib>
+#include <fstream>
+
+int playerScore = 0;
+int computerScore = 0;
+bool pendant = false;
+
+void autoSave(int health, int intelligence, bool hasKey, bool hasPendant, int stage) {
+    std::ofstream saveFile("autosave.txt");
+    if (saveFile.is_open()) {
+        saveFile << health << std::endl;
+        saveFile << intelligence << std::endl;
+        saveFile << hasKey << std::endl;
+        saveFile << hasPendant << std::endl;
+        saveFile << stage << std::endl;
+        saveFile.close();
+    }
+}
+
+void loadGame(int& health, int& intelligence, bool& hasKey, bool& hasPendant, int& stage) {
+    std::ifstream loadFile("autosave.txt");
+    if (loadFile.is_open()) {
+        loadFile >> health;
+        loadFile >> intelligence;
+        loadFile >> hasKey;
+        loadFile >> hasPendant;
+        loadFile >> stage;
+        loadFile.close();
+        std::cout << "Загрузка завершена." << std::endl;
+    }
+    else {
+        std::cout << "Сохранений нет. Начинаем новую игру." << std::endl;
+    }
+}
+
+int playGame() {
+    setlocale(LC_ALL, "RU");
+    srand(time(0));
+
+
+    playerScore = 0;
+    computerScore = 0;
+
+    int playerChoice;
+    int computerChoice;
+    std::string choices[] = { "камень", "ножницы", "бумага" };
+
+    std::cout << "Сыграем до трех побед!" << std::endl;
+
+    if (pendant == true) {
+        std::cout << "Магический кулон светится! У тебя есть фора — начинаешь со счетом 1:0" << std::endl;
+        playerScore = 1;
+    }
+
+    while (playerScore < 3 && computerScore < 3) {
+        std::cout << "\nСчет: Робот - " << computerScore << " | Рико - " << playerScore << std::endl;
+        std::cout << "Выбери:" << std::endl;
+        std::cout << "1 - камень" << std::endl;
+        std::cout << "2 - ножницы" << std::endl;
+        std::cout << "3 - бумага" << std::endl;
+        std::cout << "Твой выбор: ";
+        std::cin >> playerChoice;
+
+        while (playerChoice < 1 || playerChoice > 3) {
+            std::cout << "Робот: Не хитри. Введи 1, 2 или 3." << std::endl;
+            std::cin >> playerChoice;
+        }
+
+        computerChoice = rand() % 3 + 1;
+
+        std::cout << "Робот выбрал: " << choices[computerChoice - 1] << std::endl;
+
+        if (playerChoice == 2 && computerChoice == 3) {
+            playerScore++;
+            std::cout << "Рико выиграл!" << std::endl;
+        }
+        else if (playerChoice == 1 && computerChoice == 2) {
+            playerScore++;
+            std::cout << "Рико выиграл!" << std::endl;
+        }
+        else if (playerChoice == 3 && computerChoice == 1) {
+            playerScore++;
+            std::cout << "Рико выиграл!" << std::endl;
+        }
+        else if (playerChoice == 3 && computerChoice == 2) {
+            computerScore++;
+            std::cout << "Робот выиграл!" << std::endl;
+        }
+        else if (playerChoice == 2 && computerChoice == 1) {
+            computerScore++;
+            std::cout << "Робот выиграл!" << std::endl;
+        }
+        else if (playerChoice == 1 && computerChoice == 3) {
+            computerScore++;
+            std::cout << "Робот выиграл!" << std::endl;
+        }
+        else {
+            std::cout << "Ничья!" << std::endl;
+        }
+
+        std::cout << "Текущий счет: " << playerScore << " - " << computerScore << std::endl;
+    }
+
+    if (playerScore == 3) {
+        std::cout << "\nРико победил!" << std::endl;
+        return 1;
+    }
+    else {
+        std::cout << "\nРобот победил." << std::endl;
+        return 0;
+    }
+}
+
+int main() {
+    setlocale(LC_ALL, "RU");
+
+    int choice;
+    int health = 100;
+    int intelligence = 50;
+    bool hasKey = false;
+    int stage = 0;
+
+    std::cout << "=== КВЕСТ: ТАЙНА СТАРОГО ДОМА ===" << std::endl;
+    std::cout << "1. Новая игра" << std::endl;
+    std::cout << "2. Загрузить сохранение" << std::endl;
+    std::cout << "Твой выбор: ";
+    std::cin >> choice;
+
+    if (choice == 2) {
+        loadGame(health, intelligence, hasKey, pendant, stage);
+        std::cout << "\nЗагружено!" << std::endl;
+        std::cout << "Здоровье: " << health << std::endl;
+        std::cout << "Интеллект: " << intelligence << std::endl;
+        std::cout << "Ключ: " << (hasKey ? "есть" : "нет") << std::endl;
+        std::cout << "Кулон: " << (pendant ? "есть" : "нет") << std::endl;
+        std::cout << "Этап: " << stage << std::endl;
+    }
+    else {
+        std::cout << "\nНачинаем новую игру!" << std::endl;
+        stage = 0;
+        health = 100;
+        intelligence = 50;
+        hasKey = false;
+        pendant = false;
+    }
+
+
+    if (stage == 0) {
+        std::cout << "\nВлад и Рико стоят перед старым заброшенным домом." << std::endl;
+        std::cout << "Влад: Ну что, Рико? Зайдем внутрь?" << std::endl;
+        std::cout << "1. Зайти смело" << std::endl;
+        std::cout << "2. Обойти дом вокруг" << std::endl;
+        std::cout << "3. Вернуться домой и пить чай" << std::endl;
+        std::cout << "Твой выбор: ";
+        std::cin >> choice;
+
+        switch (choice) {
+        case 1:
+            std::cout << "\nТы заходишь внутрь. Темно, пахнет пылью. Влад держит тебя за руку." << std::endl;
+            std::cout << "Вдруг слышится скрип... Что-то движется в темноте!" << std::endl;
+            health -= 10;
+            std::cout << "Рико испугался! Здоровье: " << health << std::endl;
+            stage = 1;
+            autoSave(health, intelligence, hasKey, pendant, stage);
+            break;
+        case 2:
+            std::cout << "\nВы обходите дом. За углом находите старый сундук." << std::endl;
+            std::cout << "Влад открывает его и находит ключ!" << std::endl;
+            hasKey = true;
+            intelligence += 10;
+            std::cout << "Интеллект: " << intelligence << " | Ключ получен!" << std::endl;
+            std::cout << "\nВы идёте в дом" << std::endl;
+            stage = 1;
+            autoSave(health, intelligence, hasKey, pendant, stage);
+            break;
+        case 3:
+            std::cout << "\nВлад смеется: Трусишка. Ладно, идем пить чай." << std::endl;
+            std::cout << "Вы возвращаетесь домой, пьете чай с печеньками." << std::endl;
+            std::cout << "ХОРОШАЯ КОНЦОВКА" << std::endl;
+            return 0;
+        default:
+            std::cout << "Влад: Рико, ты чего? Давай серьезно." << std::endl;
+            return 0;
+        }
+    }
+    else {
+        std::cout << "\nПродолжаем с сохраненного места..." << std::endl;
+    }
+
+    
+    if (stage >= 1) {
+        std::cout << "\nВы попадаете к большой дубовой двери" << std::endl;
+        if (hasKey == true) {
+            std::cout << "открываете дверь, находите старую библиотеку. Влад читает тебе заклинание" << std::endl;
+            intelligence += 10;
+            std::cout << "Интеллект: " << intelligence << std::endl;
+            std::cout << "\nвы идёте дальше и видите темный коридор" << std::endl;
+            if (stage < 2) stage = 2;
+            autoSave(health, intelligence, hasKey, pendant, stage);
+        }
+        else {
+            std::cout << "пытаетесь выбить дверь плечом" << std::endl;
+            std::cout << "Влад говорит: 'Отойди, Рико, я сам'" << std::endl;
+            health -= 30;
+            std::cout << "Здоровье: " << health << std::endl;
+            std::cout << "дверь открывается. За ней — темный коридор" << std::endl;
+            if (stage < 2) stage = 2;
+            autoSave(health, intelligence, hasKey, pendant, stage);
+        }
+    }
+
+
+    if (stage >= 2) {
+        std::cout << "\nВ коридоре развилка:" << std::endl;
+        std::cout << "Налево — слышится странный шум." << std::endl;
+        std::cout << "Направо — видите статую с загадкой." << std::endl;
+        std::cout << "Куда пойти?" << std::endl;
+        std::cout << "1. налево" << std::endl;
+        std::cout << "2. направо" << std::endl;
+        std::cout << "Твой выбор: ";
+        std::cin >> choice;
+
+        switch (choice) {
+        case 1:
+            std::cout << "\nВлад идет первым, проверяет ловушку." << std::endl;
+            if (health < 50) {
+                std::cout << "Рико спотыкается, и Влад ловит его. Вы оба падаете, но смеетесь." << std::endl;
+            }
+            else {
+                std::cout << "Вы аккуратно проходите за руку" << std::endl;
+            }
+            if (stage < 3) stage = 3;
+            autoSave(health, intelligence, hasKey, pendant, stage);
+            break;
+        case 2:
+            std::cout << "\nВлад: 'Рико, это по твоей части'." << std::endl;
+            std::cout << "Загадка: Если вдруг что-то не так, день проходит кое-как, не грусти и не скучай, завари покрепче..." << std::endl;
+            std::cout << "1. чай" << std::endl;
+            std::cout << "2. кофе" << std::endl;
+            std::cout << "Твой выбор: ";
+            std::cin >> choice;
+
+            if (choice == 1) {
+                std::cout << "Правильно! Идёте дальше." << std::endl;
+                intelligence += 10;
+                std::cout << "Интеллект: " << intelligence << std::endl;
+                if (stage < 3) stage = 3;
+                autoSave(health, intelligence, hasKey, pendant, stage);
+            }
+            else if (choice == 2) {
+                std::cout << "Неправильно! Статуя стреляет конфетти (ничего страшного, просто смешно)." << std::endl;
+                std::cout << "Вы идёте дальше." << std::endl;
+                if (stage < 3) stage = 3;
+                autoSave(health, intelligence, hasKey, pendant, stage);
+            }
+            else {
+                std::cout << "Влад: Рико, ты чего? Давай серьезно." << std::endl;
+                return 0;
+            }
+            break;
+        default:
+            std::cout << "Влад: Рико, ты чего? Давай серьезно." << std::endl;
+            return 0;
+        }
+    }
+
+    if (stage >= 3) {
+        std::cout << "\nВы заходите в комнату, полную зеркал." << std::endl;
+        std::cout << "В одном из них отражается что-то странное." << std::endl;
+        std::cout << "Влад подходит проверить, а зеркало... засасывает его внутрь!" << std::endl;
+        std::cout << "Твой выбор: " << std::endl;
+        std::cout << "1. Прыгнуть следом." << std::endl;
+        std::cout << "2. Стоять, думая как спасти Влада." << std::endl;
+        std::cout << "Твой выбор: ";
+        std::cin >> choice;
+
+        switch (choice) {
+        case 1:
+            std::cout << "\nРико крикнул и бросился за ним — вы оба оказываетесь в зале с сокровищами." << std::endl;
+            std::cout << "Рико открывает глаза и видит Влада" << std::endl;
+            health -= 5;
+            std::cout << "Здоровье: " << health << std::endl;
+            std::cout << "Влад: Рико! Всё хорошо? Смотри!" << std::endl;
+            std::cout << "Вы осматриваетесь и видите кучу сокровищ." << std::endl;
+            std::cout << "Влад и Рико нашли магические кулоны." << std::endl;
+            std::cout << "Волшебные кулоны получены" << std::endl;
+            pendant = true;
+            if (stage < 4) stage = 4;
+            autoSave(health, intelligence, hasKey, pendant, stage);
+            break;
+        case 2:
+            std::cout << "\nРико осматривает комнату и находит книгу с заклинанием в виде загадки." << std::endl;
+            std::cout << "Загадка: если в зеркало попал, то наоборот его прочитай!" << std::endl;
+            std::cout << "1. олакрез" << std::endl;
+            std::cout << "2. оларкез" << std::endl;
+            std::cout << "3. олокрез" << std::endl;
+            std::cout << "4. оларкез" << std::endl;
+            std::cout << "Твой выбор: ";
+            std::cin >> choice;
+
+            if (choice == 1) {
+                std::cout << "Рико кричит 'олакрез' и Влад возвращается из зеркала." << std::endl;
+                intelligence += 10;
+                std::cout << "Интеллект: " << intelligence << std::endl;
+                std::cout << "\nВлад: Рико! Уф, спасибо большое!" << std::endl;
+                if (stage < 4) stage = 4;
+                autoSave(health, intelligence, hasKey, pendant, stage);
+            }
+            else {
+                std::cout << "Ничего не произошло. Нужно попробовать ещё раз." << std::endl;
+                return 0;
+            }
+            break;
+        default:
+            std::cout << "Что-то я отвлёкся." << std::endl;
+            return 0;
+        }
+    }
+
+  
+    std::cout << "\nВ конце дома вы встречаете старого робота-хранителя." << std::endl;
+    std::cout << "Он спрашивает: 'Почему вы пришли?'" << std::endl;
+    std::cout << "Твой выбор: " << std::endl;
+    std::cout << "1. За сокровищами." << std::endl;
+    std::cout << "2. Просто любопытно." << std::endl;
+    std::cout << "3. Провести время вместе." << std::endl;
+    std::cout << "Твой выбор: ";
+    std::cin >> choice;
+
+    switch (choice) {  
+    case 1:
+        std::cout << "\nРобот злится, надо сражаться (камень-ножницы-бумага!)" << std::endl;
+        if (playGame() == 1) {
+            std::cout << "\nРобот: ладно, вы победили... Сокровища ваши." << std::endl;
+            std::cout << "ХОРОШАЯ КОНЦОВКА" << std::endl;
+        }
+        else {
+            std::cout << "\nРобот: Ха-ха! Вам меня не победить!" << std::endl;
+            std::cout << "ПЛОХАЯ КОНЦОВКА" << std::endl;
+        }
+        break;
+    case 2:
+        std::cout << "\nРобот улыбается и дает вам старую фотографию дома" << std::endl;
+        std::cout << "ХОРОШАЯ КОНЦОВКА" << std::endl;
+        break;
+    case 3:
+        std::cout << "\nРобот смотрит на вас, потом на тебя, и говорит:" << std::endl;
+        std::cout << "Храните друг друга." << std::endl;
+        std::cout << "И открывает тайный выход к чаю с печеньками." << std::endl;
+        std::cout << "ХОРОШАЯ КОНЦОВКА" << std::endl;
+        break;
+    default:
+        std::cout << "Влад: Рико, ты чего? Давай серьезно." << std::endl;
+        return 0;
+    }
+
+    return 0;
+}
